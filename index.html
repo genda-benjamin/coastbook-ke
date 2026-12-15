@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoastBook KE — Direct Booking &amp; M-Pesa STK Push Demo</title>
+<style>
+  :root {
+    --ocean-deep: #0b2545;
+    --ocean-mid: #134074;
+    --teal-accent: #0e9f99;
+    --sand-bg: #f8f6f2;
+    --surface: #ffffff;
+    --ink: #102033;
+    --muted: #52637a;
+    --border: #dfe5ec;
+    --mpesa-green: #16a34a;
+    --mpesa-dark: #15803d;
+    --wa-green: #25d366;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --radius: 14px;
+    --shadow: 0 8px 28px rgba(11, 37, 69, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scrollbar-gutter: stable; }
+
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--sand-bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-block-size: 100dvh;
+    padding-block-end: 3rem;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Demo Customizer Bar (for live walk-in pitching) */
+  .pitch-bar {
+    background: var(--ocean-deep);
+    color: #e2e8f0;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+  }
+  .pitch-bar-inner {
+    max-inline-size: 1120px;
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: safe center;
+    gap: 0.6rem;
+    justify-content: space-between;
+  }
+  .pitch-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: safe center;
+    gap: 0.5rem;
+  }
+  .pitch-controls input,
+  .pitch-controls select {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .pitch-controls select option { color: #0f172a; }
+  .pitch-controls input::placeholder { color: #cbd5e1; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0b2545 0%, #134074 52%, #0e7c7b 100%);
+    color: #fff;
+    padding: 2.1rem 1rem 2.4rem;
+  }
+  .hero-inner {
+    max-inline-size: 1120px;
+    margin-inline: auto;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    gap: 0.5rem;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-size: clamp(1.55rem, 4vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    color: #dbeafe;
+    max-inline-size: 62ch;
+    font-size: 0.98rem;
+  }
+
+  /* View Switcher Tabs */
+  .nav-tabs {
+    max-inline-size: 1120px;
+    margin: -1.15rem auto 1.4rem;
+    padding-inline: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(11, 37, 69, 0.08);
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--mpesa-green);
+    color: #fff;
+    border-color: var(--mpesa-green);
+  }
+  .tab-btn:hover { transform: translateY(-1px); }
+
+  main {
+    max-inline-size: 1120px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* Savings Banner */
+  .savings-card {
+    background: linear-gradient(90deg, #ecfdf5, #f0f9ff);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin-block-end: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: safe center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  .savings-card strong { color: #065f46; }
+  .savings-kpi {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--mpesa-dark);
+  }
+
+  /* Responsive Card Grid with Subgrid */
+  .listings-wrap {
+    container: listings / inline-size;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: clip;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+  .card-banner {
+    aspect-ratio: 16 / 9;
+    padding: 1rem;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .card-tag {
+    align-self: flex-start;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(4px);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .card-price-badge {
+    align-self: flex-end;
+    background: #fff;
+    color: var(--ocean-deep);
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+  .card-body {
+    padding: 1rem 1.1rem 0.75rem;
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+  .card-body h2 {
+    font-size: 1.08rem;
+    color: var(--ocean-deep);
+  }
+  .card-meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-block-start: 0.25rem;
+  }
+  .feat-chip {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .card-foot {
+    padding: 0.8rem 1.1rem 1.1rem;
+    display: flex;
+    align-items: safe center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  .btn-primary {
+    background: var(--mpesa-green);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    inline-size: 100%;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--mpesa-dark); }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .btn-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: #128c7e;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  /* Dashboard Panel */
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.9rem;
+    margin-block-end: 1.2rem;
+  }
+  .kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--ocean-deep); margin-block-start: 0.2rem; }
+  .kpi-sub { font-size: 0.78rem; color: var(--mpesa-dark); margin-block-start: 0.15rem; font-weight: 600; }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    text-align: start;
+    padding: 0.65rem 0.6rem;
+    border-bottom: 1px solid #eef2f6;
+    white-space: nowrap;
+  }
+  th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .status-paid {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.76rem;
+  }
+
+  /* ROI Calculator */
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 680px;
+  }
+  .calc-row { display: grid; gap: 0.3rem; }
+  .calc-result {
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 1rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* Native Modal Dialog (Modern Web Guidance compliant) */
+  dialog {
+    border: none;
+    border-radius: 16px;
+    padding: 0;
+    inline-size: min(500px, calc(100% - 1.5rem));
+    max-block-size: 90dvh;
+    margin: auto;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    color: var(--ink);
+  }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgba(11, 37, 69, 0.62);
+    backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dlg-head {
+    background: var(--ocean-deep);
+    color: #fff;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: safe center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .dlg-head h1 { font-size: 1.05rem; }
+  .dlg-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #fff;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .dlg-body {
+    padding: 1.1rem 1.2rem 1.25rem;
+    overflow-y: auto;
+    max-block-size: calc(90dvh - 60px);
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  /* Forms + Post-Interaction Validation */
+  .field { display: grid; gap: 0.25rem; }
+  .field label { font-weight: 700; font-size: 0.86rem; color: var(--ocean-deep); }
+  .hint { font-size: 0.78rem; color: var(--muted); }
+  .field input,
+  .field select {
+    inline-size: 100%;
+    padding: 0.62rem 0.75rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    background: #fff;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .error-msg {
+    display: none;
+    color: var(--danger);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  :is(input, select):is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+  :is(input, select):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+    display: block;
+  }
+  :is(input, select):user-valid {
+    border-color: var(--mpesa-green);
+  }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.88rem;
+  }
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--ocean-deep);
+    padding-block-start: 0.35rem;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* STK Push Simulator Screen */
+  .stk-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: grid;
+    gap: 0.7rem;
+    border: 2px solid var(--mpesa-green);
+  }
+  .stk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #4ade80;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+  .receipt-box {
+    background: #ecfdf5;
+    border: 1.5px solid #4ade80;
+    border-radius: 12px;
+    padding: 1rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .receipt-code {
+    font-family: Consolas, monospace;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #065f46;
+  }
+  .hidden { display: none !important; }
+
+  footer {
+    max-inline-size: 1120px;
+    margin: 2.2rem auto 0;
+    padding-inline: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Instant Live Branding Bar for Benjamin's Walk-In & WhatsApp Demos -->
+  <div class="pitch-bar">
+    <div class="pitch-bar-inner">
+      <div><strong>Live Demo Mode</strong> — Type any hotel, villa, or tour name to preview their branded portal:</div>
+      <div class="pitch-controls">
+        <input id="brandInput" type="text" placeholder="e.g. Scorpio Villas Malindi" aria-label="Property or Business Name">
+        <select id="modeSelect" aria-label="Business Type">
+          <option value="villa">Villas &amp; Boutique Hotels</option>
+          <option value="tour">Safaris &amp; Dhow Excursions</option>
+        </select>
+        <input id="ownerWaInput" type="tel" placeholder="Owner WhatsApp 2547..." aria-label="Owner WhatsApp Number">
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="pill">0% Booking.com Commission</span>
+        <span class="pill">Instant M-Pesa STK Push</span>
+        <span class="pill">Auto WhatsApp Receipt</span>
+      </div>
+      <h1 id="heroTitle">Casuarina Palm Villas — Malindi</h1>
+      <p id="heroSub">Book directly in 30 seconds, pay securely via M-Pesa STK Push (Paybill / Till), and receive instant WhatsApp confirmation — no agency markups.</p>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist" aria-label="Demo views">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="guest">1. Guest Direct Booking</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="owner">2. Owner M-Pesa Dashboard (<span id="bookingCountBadge">3</span>)</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="roi">3. Commission Savings Calculator</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUEST BOOKING -->
+    <section id="panel-guest" class="panel active" role="tabpanel">
+      <div class="savings-card">
+        <div>
+          <strong>Direct Booking Advantage:</strong> Guests pay <strong>KES 0</strong> platform surcharge and your property keeps <strong>100% of every booking</strong> directly into your M-Pesa Till / Paybill.
+        </div>
+        <div class="savings-kpi" id="liveSavedBanner">Saves ~KES 18,000 per 10 direct nights</div>
+      </div>
+
+      <div class="listings-wrap">
+        <div class="card-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OWNER DASHBOARD -->
+    <section id="panel-owner" class="panel" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Direct M-Pesa Collected</div>
+          <div class="kpi-val" id="kpiRevenue">KES 0</div>
+          <div class="kpi-sub">Settled to Till / Paybill</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Confirmed Bookings</div>
+          <div class="kpi-val" id="kpiBookings">0</div>
+          <div class="kpi-sub">Zero double-bookings</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">OTA Commission Saved (15%)</div>
+          <div class="kpi-val" id="kpiSaved">KES 0</div>
+          <div class="kpi-sub">Kept instead of Booking.com</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">WhatsApp Confirmations</div>
+          <div class="kpi-val" id="kpiWa">100%</div>
+          <div class="kpi-sub">Instant guest &amp; manager alert</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-block-end:0.85rem;">
+          <h2 style="font-size:1.02rem; color:var(--ocean-deep);">Live M-Pesa Bookings &amp; Receipts</h2>
+          <button type="button" class="btn-secondary" id="exportCsvBtn">Export CSV Report</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Guest</th>
+              <th>Item</th>
+              <th>Dates / Qty</th>
+              <th>Amount</th>
+              <th>M-Pesa Code</th>
+              <th>Status</th>
+              <th>WhatsApp</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMMISSION SAVINGS CALCULATOR -->
+    <section id="panel-roi" class="panel" role="tabpanel">
+      <div class="calc-card">
+        <h2 style="font-size:1.15rem; color:var(--ocean-deep);">How Much Is Booking.com / Airbnb Costing You?</h2>
+        <p style="font-size:0.9rem; color:var(--muted);">Adjust your typical rate and monthly bookings to see how fast a direct M-Pesa booking page pays for itself.</p>
+
+        <div class="calc-row">
+          <label for="calcRate"><strong>Average Rate per Night / Trip (KES):</strong> <span id="calcRateVal">KES 12,000</span></label>
+          <input id="calcRate" type="range" min="3000" max="45000" step="1000" value="12000">
+        </div>
+
+        <div class="calc-row">
+          <label for="calcVol"><strong>Direct Bookings per Month:</strong> <span id="calcVolVal">15</span></label>
+          <input id="calcVol" type="range" min="3" max="60" step="1" value="15">
+        </div>
+
+        <div class="calc-row">
+          <label for="calcComm"><strong>Platform Commission Rate (%):</strong> <span id="calcCommVal">15%</span></label>
+          <input id="calcComm" type="range" min="10" max="22" step="1" value="15">
+        </div>
+
+        <div class="calc-result">
+          <div style="font-size:0.85rem; color:#065f46; font-weight:600;">Commission Saved Every Month:</div>
+          <div id="calcMonthlySave" style="font-size:1.65rem; font-weight:800; color:#15803d;">KES 27,000 / month</div>
+          <div id="calcYearlySave" style="font-size:0.9rem; color:#166534; font-weight:600;">KES 324,000 saved per year — system pays for itself in under 2 months.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog for Booking + M-Pesa STK Push -->
+  <dialog id="bookingDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h1 id="dlgTitle">Direct Booking &amp; M-Pesa Payment</h1>
+      <button type="button" class="dlg-close" id="closeDialogBtn" aria-label="Close booking dialog">&times;</button>
+    </div>
+
+    <div class="dlg-body">
+      <!-- Step 1: Guest Details Form -->
+      <form id="bookingForm" novalidate>
+        <div class="summary-box" style="margin-block-end:0.8rem;">
+          <div><strong id="selectedItemName">Oceanfront Suite</strong></div>
+          <div style="font-size:0.82rem; color:var(--muted);" id="selectedItemRate">KES 14,500 / night</div>
+        </div>
+
+        <div class="field" style="margin-block-end:0.65rem;">
+          <label for="guestName">Full Name</label>
+          <input id="guestName" name="guestName" type="text" required minlength="2" autocomplete="name" placeholder="e.g. Amina Hassan" data-error="guestName-err" autofocus>
+          <div id="guestName-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Please enter your full name.</div>
+        </div>
+
+        <div class="field" style="margin-block-end:0.65rem;">
+          <label for="guestPhone">M-Pesa / WhatsApp Number</label>
+          <span id="phone-hint" class="hint">Safaricom format: 07XX XXX XXX or 2547XX XXX XXX</span>
+          <input id="guestPhone" name="guestPhone" type="tel" required autocomplete="tel" pattern="^(?:0[17]\d{8}|(?:\+?254)[17]\d{8})$" placeholder="0705506888" aria-describedby="phone-hint" data-error="guestPhone-err">
+          <div id="guestPhone-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter a valid Kenyan Safaricom number (e.g. 0712345678).</div>
+        </div>
+
+        <div class="field-row" style="margin-block-end:0.65rem;">
+          <div class="field">
+            <label for="checkIn" id="dateLabel1">Check-in Date</label>
+            <input id="checkIn" name="checkIn" type="date" required data-error="checkIn-err">
+            <div id="checkIn-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Choose a valid date.</div>
+          </div>
+          <div class="field">
+            <label for="qtyInput" id="qtyLabel">Nights</label>
+            <input id="qtyInput" name="qtyInput" type="number" min="1" max="30" value="2" required data-error="qty-err">
+            <div id="qty-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter at least 1.</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-block-end:0.75rem;">
+          <label for="payOption">Payment Option</label>
+          <select id="payOption" name="payOption">
+            <option value="deposit">50% Deposit Now (M-Pesa STK Push)</option>
+            <option value="full">100% Full Payment Now (M-Pesa STK Push)</option>
+          </select>
+        </div>
+
+        <div class="summary-box" style="margin-block-end:0.9rem;">
+          <div style="display:flex; justify-content:space-between;">
+            <span>Subtotal (<span id="calcSummaryQty">2 nights</span>)</span>
+            <strong id="calcSummarySub">KES 29,000</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:var(--mpesa-dark);">
+            <span>Booking.com Fee Saved</span>
+            <strong>KES 0 (Direct)</strong>
+          </div>
+          <div class="summary-total">
+            <span>Due Now via M-Pesa</span>
+            <span id="calcSummaryDue">KES 14,500</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Send M-Pesa STK Push Prompt</button>
+      </form>
+
+      <!-- Step 2: Live STK Push Simulation -->
+      <div id="stkStep" class="hidden">
+        <div class="stk-box">
+          <div class="stk-badge">● SAFARICOM M-PESA STK PUSH SENT</div>
+          <div style="font-size:0.9rem;" id="stkPromptText">
+            Check phone <strong>0705506888</strong>: Enter M-Pesa PIN to pay <strong>KES 14,500</strong> to <strong>Casuarina Palm Villas</strong>.
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8;">
+            Demo simulator (Daraja 3.0 endpoint ready in <code>backend/mpesa_server.py</code>). Tap below to confirm PIN entry:
+          </div>
+          <div style="display:flex; gap:0.6rem; margin-block-start:0.2rem;">
+            <button type="button" class="btn-primary" id="confirmStkBtn">Confirm M-Pesa PIN (Simulate Paid)</button>
+            <button type="button" class="btn-secondary" id="backToFormBtn">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirmed Receipt + WhatsApp -->
+      <div id="receiptStep" class="hidden">
+        <div class="receipt-box">
+          <div style="font-weight:800; color:#15803d; font-size:1rem;">Booking Confirmed &amp; Logged!</div>
+          <div style="font-size:0.88rem;" id="receiptDetails"></div>
+          <div class="receipt-code" id="receiptMpesaCode">M-Pesa Ref: SLG8X2M9KP</div>
+        </div>
+        <a id="waConfirmLink" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Send Instant WhatsApp Receipt</a>
+        <button type="button" class="btn-secondary" id="viewInDashboardBtn">View in Owner Dashboard</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div>Built by <strong>Benjamin Genda</strong> · Malindi, Kenya (+254 705 506 888)</div>
+    <div>Custom branded + live Safaricom Daraja M-Pesa setup delivered in 5 days.</div>
+  </footer>
+
+<script>
+(() => {
+  // 1. Catalog Presets (Villas/Hotels vs Tours/Dhows)
+  const CATALOGS = {
+    villa: {
+      defaultBrand: "Casuarina Palm Villas — Malindi",
+      defaultSub: "Book directly in 30 seconds, pay securely via M-Pesa STK Push (Paybill / Till), and receive instant WhatsApp confirmation — zero agency markups.",
+      unitLabel: "Nights",
+      unitSingular: "night",
+      unitPlural: "nights",
+      dateLabel: "Check-in Date",
+      items: [
+        {
+          id: "v1",
+          name: "Oceanfront Garden Suite",
+          tag: "Most Popular",
+          price: 14500,
+          meta: "Sleeps 2 · Swahili terrace · Pool & Wi-Fi · Breakfast included",
+          features: ["Ocean Breeze", "King Bed", "Fiber Wi-Fi", "A/C"],
+          gradient: "linear-gradient(135deg, #0f4c75, #3282b8)"
+        },
+        {
+          id: "v2",
+          name: "2-Bedroom Poolside Makuti Villa",
+          tag: "Family & Group",
+          price: 24000,
+          meta: "Sleeps 4 · Private chef kitchen · 3 min walk to Silversands Beach",
+          features: ["Private Veranda", "Full Kitchen", "2 En-Suite", "Parking"],
+          gradient: "linear-gradient(135deg, #0d6e6e, #2bb3b1)"
+        },
+        {
+          id: "v3",
+          name: "Executive Coastal Studio",
+          tag: "Best Value",
+          price: 8500,
+          meta: "Sleeps 2 · Fast workspace · Ideal for weekend coastal getaways",
+          features: ["Queen Bed", "Work Desk", "Smart TV", "Instant M-Pesa"],
+          gradient: "linear-gradient(135deg, #1e3a5f, #3b6998)"
+        }
+      ]
+    },
+    tour: {
+      defaultBrand: "Watamu & Malindi Marine Safaris",
+      defaultSub: "Reserve dhow cruises, Marine Park snorkeling, and Tsavo safaris in 30 seconds with instant M-Pesa deposit and WhatsApp pickup confirmation.",
+      unitLabel: "Guests",
+      unitSingular: "guest",
+      unitPlural: "guests",
+      dateLabel: "Trip Date",
+      items: [
+        {
+          id: "t1",
+          name: "Mida Creek Sunset Dhow Cruise",
+          tag: "Daily 4:30 PM",
+          price: 4500,
+          meta: "Traditional Swahili dhow · Bitings & soft drinks · Mangrove sunset",
+          features: ["2.5 Hours", "Captain & Crew", "Sunset Views", "Group Friendly"],
+          gradient: "linear-gradient(135deg, #7c2d12, #ea580c)"
+        },
+        {
+          id: "t2",
+          name: "Watamu Marine Park & Dolphin Snorkel",
+          tag: "Top Rated",
+          price: 6500,
+          meta: "Glass-bottom boat · Snorkel gear · Seafood lunch on Sudi Island",
+          features: ["Full Day", "Gear Included", "Seafood Lunch", "KWS Licensed"],
+          gradient: "linear-gradient(135deg, #0369a1, #06b6d4)"
+        },
+        {
+          id: "t3",
+          name: "Tsavo East Full-Day Wildlife Safari",
+          tag: "Private 4x4",
+          price: 18500,
+          meta: "Malindi/Watamu hotel pickup · Red elephants & lions · Lunch included",
+          features: ["4x4 Cruiser", "Hotel Pickup", "Driver-Guide", "Instant Seat Lock"],
+          gradient: "linear-gradient(135deg, #3f6212, #65a30d)"
+        }
+      ]
+    }
+  };
+
+  const DEFAULT_BOOKINGS = [
+    { ref: "CB-2401", guest: "Grace Wanjiku", phone: "254722410982", item: "Oceanfront Garden Suite", details: "2026-12-20 · 3 nights", amount: 21750, fullTotal: 43500, mpesa: "SLG4K8P1QM", status: "Deposit Paid" },
+    { ref: "CB-2402", guest: "Marco Rossi", phone: "254711904321", item: "2-Bedroom Poolside Makuti Villa", details: "2026-12-23 · 4 nights", amount: 96000, fullTotal: 96000, mpesa: "SLG5N2R9VT", status: "Paid in Full" },
+    { ref: "CB-2403", guest: "David Ochieng", phone: "254708332190", item: "Executive Coastal Studio", details: "2026-12-27 · 2 nights", amount: 8500, fullTotal: 17000, mpesa: "SLG6M7W4XZ", status: "Deposit Paid" }
+  ];
+
+  let currentMode = "villa";
+  let activeItem = null;
+  let pendingBooking = null;
+  let bookings = [];
+
+  try {
+    const saved = localStorage.getItem("coastbook_demo_bookings_v1");
+    bookings = saved ? JSON.parse(saved) : [...DEFAULT_BOOKINGS];
+  } catch {
+    bookings = [...DEFAULT_BOOKINGS];
+  }
+
+  const fmtKES = (n) => "KES " + Number(n || 0).toLocaleString("en-KE");
+
+  const normalizeKenyanPhone = (raw) => {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.startsWith("0") && digits.length === 10) return "254" + digits.slice(1);
+    if (digits.startsWith("254") && digits.length === 12) return digits;
+    return digits;
+  };
+
+  // DOM refs
+  const brandInput = document.getElementById("brandInput");
+  const modeSelect = document.getElementById("modeSelect");
+  const ownerWaInput = document.getElementById("ownerWaInput");
+  const heroTitle = document.getElementById("heroTitle");
+  const heroSub = document.getElementById("heroSub");
+  const catalogGrid = document.getElementById("catalogGrid");
+  const bookingDialog = document.getElementById("bookingDialog");
+  const bookingForm = document.getElementById("bookingForm");
+  const stkStep = document.getElementById("stkStep");
+  const receiptStep = document.getElementById("receiptStep");
+
+  // URL param support: ?brand=Scorpio+Villas&mode=villa&wa=254700437680
+  const params = new URLSearchParams(location.search);
+  if (params.get("mode") === "tour") {
+    currentMode = "tour";
+    modeSelect.value = "tour";
+  }
+  if (params.get("brand")) brandInput.value = params.get("brand");
+  if (params.get("wa")) ownerWaInput.value = params.get("wa");
+
+  const getBrandName = () => (brandInput.value.trim() || CATALOGS[currentMode].defaultBrand);
+
+  const renderBrand = () => {
+    heroTitle.textContent = getBrandName();
+    heroSub.textContent = CATALOGS[currentMode].defaultSub;
+  };
+
+  const renderCatalog = () => {
+    const cat = CATALOGS[currentMode];
+    catalogGrid.innerHTML = "";
+    cat.items.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-banner" style="background:${item.gradient}">
+          <span class="card-tag">${item.tag}</span>
+          <span class="card-price-badge">${fmtKES(item.price)} / ${cat.unitSingular}</span>
+        </div>
+        <div class="card-body">
+          <h2>${item.name}</h2>
+          <p class="card-meta">${item.meta}</p>
+          <div class="features">${item.features.map(f => `<span class="feat-chip">${f}</span>`).join("")}</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn-primary" data-book-id="${item.id}">Book &amp; Pay with M-Pesa</button>
+        </div>
+      `;
+      catalogGrid.appendChild(card);
+    });
+
+    catalogGrid.querySelectorAll("[data-book-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = cat.items.find(i => i.id === btn.dataset.bookId);
+        if (found) openBookingModal(found);
+      });
+    });
+  };
+
+  const renderDashboard = () => {
+    const totalCollected = bookings.reduce((acc, b) => acc + b.amount, 0);
+    const totalValue = bookings.reduce((acc, b) => acc + (b.fullTotal || b.amount), 0);
+    const savedComm = Math.round(totalValue * 0.15);
+
+    document.getElementById("kpiRevenue").textContent = fmtKES(totalCollected);
+    document.getElementById("kpiBookings").textContent = String(bookings.length);
+    document.getElementById("kpiSaved").textContent = fmtKES(savedComm);
+    document.getElementById("bookingCountBadge").textContent = String(bookings.length);
+
+    const tbody = document.getElementById("bookingsTbody");
+    tbody.innerHTML = "";
+    bookings.slice().reverse().forEach((b) => {
+      const tr = document.createElement("tr");
+      const msg = encodeURIComponent(
+        `Hi ${b.guest}, your booking (${b.ref}) at ${getBrandName()} for ${b.item} (${b.details}) is CONFIRMED! M-Pesa Receipt: ${b.mpesa} (${fmtKES(b.amount)}). Karibu sana!`
+      );
+      tr.innerHTML = `
+        <td><strong>${b.ref}</strong></td>
+        <td>${b.guest}<br><span style="font-size:0.78rem;color:var(--muted)">+${b.phone}</span></td>
+        <td>${b.item}</td>
+        <td>${b.details}</td>
+        <td><strong>${fmtKES(b.amount)}</strong></td>
+        <td><code>${b.mpesa}</code></td>
+        <td><span class="status-paid">${b.status}</span></td>
+        <td><a href="https://wa.me/${b.phone}?text=${msg}" target="_blank" rel="noopener noreferrer" style="color:#128c7e;font-weight:700;text-decoration:none;">Send WA &rarr;</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  };
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", "false"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Live brand controls
+  brandInput.addEventListener("input", () => { renderBrand(); renderDashboard(); });
+  modeSelect.addEventListener("change", () => {
+    currentMode = modeSelect.value;
+    renderBrand();
+    renderCatalog();
+  });
+
+  // Commission ROI calculator
+  const updateRoi = () => {
+    const rate = Number(document.getElementById("calcRate").value);
+    const vol = Number(document.getElementById("calcVol").value);
+    const comm = Number(document.getElementById("calcComm").value);
+    document.getElementById("calcRateVal").textContent = fmtKES(rate);
+    document.getElementById("calcVolVal").textContent = String(vol);
+    document.getElementById("calcCommVal").textContent = comm + "%";
+    const monthly = Math.round(rate * vol * (comm / 100));
+    document.getElementById("calcMonthlySave").textContent = `${fmtKES(monthly)} / month`;
+    document.getElementById("calcYearlySave").textContent = `${fmtKES(monthly * 12)} saved per year — a one-time KES 35,000 setup pays for itself in ${Math.max(1, Math.ceil(35000 / Math.max(1, monthly)))} month(s).`;
+  };
+  ["calcRate", "calcVol", "calcComm"].forEach(id => document.getElementById(id).addEventListener("input", updateRoi));
+  updateRoi();
+
+  // Booking Modal + Calculation
+  const updateModalTotals = () => {
+    if (!activeItem) return;
+    const cat = CATALOGS[currentMode];
+    const qty = Math.max(1, Number(document.getElementById("qtyInput").value || 1));
+    const sub = activeItem.price * qty;
+    const isDeposit = document.getElementById("payOption").value === "deposit";
+    const due = isDeposit ? Math.round(sub * 0.5) : sub;
+    document.getElementById("calcSummaryQty").textContent = `${qty} ${qty === 1 ? cat.unitSingular : cat.unitPlural}`;
+    document.getElementById("calcSummarySub").textContent = fmtKES(sub);
+    document.getElementById("calcSummaryDue").textContent = fmtKES(due);
+  };
+
+  const openBookingModal = (item) => {
+    activeItem = item;
+    const cat = CATALOGS[currentMode];
+    document.getElementById("selectedItemName").textContent = item.name;
+    document.getElementById("selectedItemRate").textContent = `${fmtKES(item.price)} / ${cat.unitSingular}`;
+    document.getElementById("dateLabel1").textContent = cat.dateLabel;
+    document.getElementById("qtyLabel").textContent = cat.unitLabel;
+
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const checkInEl = document.getElementById("checkIn");
+    checkInEl.min = new Date().toISOString().slice(0, 10);
+    if (!checkInEl.value) checkInEl.value = tomorrow;
+
+    bookingForm.classList.remove("hidden");
+    stkStep.classList.add("hidden");
+    receiptStep.classList.add("hidden");
+    updateModalTotals();
+    bookingDialog.showModal();
+  };
+
+  document.getElementById("qtyInput").addEventListener("input", updateModalTotals);
+  document.getElementById("payOption").addEventListener("change", updateModalTotals);
+  document.getElementById("closeDialogBtn").addEventListener("click", () => bookingDialog.close());
+
+  // Light-dismiss fallback for Safari where closedby="any" is unsupported
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    bookingDialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, bookingDialog); });
+    bookingDialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, bookingDialog)) bookingDialog.close(); });
+  }
+
+  // Accessible :user-invalid + ARIA live-region sync
+  const announcer = document.createElement("div");
+  announcer.setAttribute("aria-live", "polite");
+  announcer.className = "visually-hidden";
+  document.body.append(announcer);
+  let announceTimer;
+  const linkError = (el, shown) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+    else el.removeAttribute("aria-describedby");
+  };
+  const syncAria = (el, announce = false) => {
+    if (!el.matches?.("input, select")) return;
+    const invalid = CSS.supports("selector(:user-invalid)") ? el.matches(":user-invalid") : el.classList.contains("user-invalid-fallback");
+    el.setAttribute("aria-invalid", invalid ? "true" : "false");
+    linkError(el, invalid);
+    if (invalid && announce && el.dataset.error) {
+      const errNode = document.getElementById(el.dataset.error);
+      if (errNode) {
+        clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => { announcer.textContent = errNode.textContent.trim(); }, 350);
+      }
+    }
+  };
+  bookingForm.querySelectorAll("input, select").forEach(el => el.setAttribute("aria-invalid", "false"));
+  bookingForm.addEventListener("blur", (e) => syncAria(e.target, true), true);
+  bookingForm.addEventListener("input", (e) => syncAria(e.target, false));
+
+  bookingForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!bookingForm.checkValidity()) {
+      const firstBad = bookingForm.querySelector(":invalid");
+      bookingForm.querySelectorAll("input, select").forEach((el) => {
+        if (!el.validity.valid) el.classList.add("user-invalid-fallback");
+        syncAria(el, false);
+      });
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    const cat = CATALOGS[currentMode];
+    const guest = document.getElementById("guestName").value.trim();
+    const rawPhone = document.getElementById("guestPhone").value.trim();
+    const phone = normalizeKenyanPhone(rawPhone);
+    const checkIn = document.getElementById("checkIn").value;
+    const qty = Math.max(1, Number(document.getElementById("qtyInput").value || 1));
+    const isDeposit = document.getElementById("payOption").value === "deposit";
+    const fullTotal = activeItem.price * qty;
+    const due = isDeposit ? Math.round(fullTotal * 0.5) : fullTotal;
+
+    pendingBooking = {
+      ref: "CB-" + Math.floor(2404 + Math.random() * 7000),
+      guest,
+      phone,
+      item: activeItem.name,
+      details: `${checkIn} · ${qty} ${qty === 1 ? cat.unitSingular : cat.unitPlural}`,
+      amount: due,
+      fullTotal,
+      status: isDeposit ? "Deposit Paid" : "Paid in Full"
+    };
+
+    document.getElementById("stkPromptText").innerHTML =
+      `Check phone <strong>+${phone}</strong>: Enter M-Pesa PIN to pay <strong>${fmtKES(due)}</strong> to <strong>${getBrandName()}</strong>.`;
+
+    bookingForm.classList.add("hidden");
+    stkStep.classList.remove("hidden");
+  });
+
+  document.getElementById("backToFormBtn").addEventListener("click", () => {
+    stkStep.classList.add("hidden");
+    bookingForm.classList.remove("hidden");
+  });
+
+  document.getElementById("confirmStkBtn").addEventListener("click", () => {
+    if (!pendingBooking) return;
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "SLG";
+    for (let i = 0; i < 7; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    pendingBooking.mpesa = code;
+
+    bookings.push(pendingBooking);
+    try { localStorage.setItem("coastbook_demo_bookings_v1", JSON.stringify(bookings)); } catch {}
+    renderDashboard();
+
+    document.getElementById("receiptDetails").innerHTML =
+      `<strong>${pendingBooking.guest}</strong> · ${pendingBooking.item} (${pendingBooking.details})<br>Amount Received: <strong>${fmtKES(pendingBooking.amount)}</strong> (${pendingBooking.status})`;
+    document.getElementById("receiptMpesaCode").textContent = `M-Pesa Ref: ${code} · Booking ${pendingBooking.ref}`;
+
+    const targetWa = normalizeKenyanPhone(ownerWaInput.value.trim() || pendingBooking.phone);
+    const waText = encodeURIComponent(
+      `Confirmed Booking ${pendingBooking.ref} at ${getBrandName()}!\nGuest: ${pendingBooking.guest}\nItem: ${pendingBooking.item}\nSchedule: ${pendingBooking.details}\nPaid: ${fmtKES(pendingBooking.amount)} (M-Pesa ${code})`
+    );
+    document.getElementById("waConfirmLink").href = `https://wa.me/${targetWa}?text=${waText}`;
+
+    stkStep.classList.add("hidden");
+    receiptStep.classList.remove("hidden");
+  });
+
+  document.getElementById("viewInDashboardBtn").addEventListener("click", () => {
+    bookingDialog.close();
+    document.querySelector('[data-tab="owner"]').click();
+  });
+
+  // Export CSV
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const header = ["Ref", "Guest", "Phone", "Item", "Details", "Paid_KES", "Full_KES", "MPesa_Code", "Status"];
+    const rows = bookings.map(b => [b.ref, b.guest, b.phone, b.item, b.details, b.amount, b.fullTotal, b.mpesa, b.status]);
+    const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "coastbook_mpesa_bookings.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  renderBrand();
+  renderCatalog();
+  renderDashboard();
+})();
+</script>
+</body>
+</html>

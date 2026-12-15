@@ -1,0 +1,6 @@
+SALES_PLAYBOOK.md
+WAVE12_PITCHES.md
+offer_sheet.html
+*.sqlite
+__pycache__/
+.env
