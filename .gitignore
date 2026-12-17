@@ -1,6 +1,7 @@
 SALES_PLAYBOOK.md
 WAVE12_PITCHES.md
 offer_sheet.html
+build_previews.py
 *.sqlite
 __pycache__/
 .env

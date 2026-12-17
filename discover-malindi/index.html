@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Malindi — Direct Booking &amp; M-Pesa</title>
+<meta name="description" content="One desk for Malindi Marine Park snorkeling, Gedi Ruins, Marafa Hell's Kitchen sunsets, Mambrui Dunes, and airport pickups — now with instant M-Pesa deposit checkout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-deep: #0a253d;
+    --brand-mid: #154360;
+    --brand-accent: #0d7c7a;
+    --sand-bg: #f6f3ed;
+    --sand-soft: #ebe6dc;
+    --surface: #ffffff;
+    --ink: #112233;
+    --muted: #526273;
+    --border: #e4ded3;
+    --mpesa: #15803d;
+    --mpesa-bright: #16a34a;
+    --wa: #128c7e;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --shadow-sm: 0 4px 16px rgba(9, 30, 50, 0.06);
+    --shadow-lg: 0 18px 46px rgba(9, 30, 50, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-gutter: stable; scroll-behavior: smooth; }
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--sand-bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-block-size: 100dvh;
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+    width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+    border: 0 !important; white-space: nowrap !important;
+  }
+  .topbar {
+    position: sticky; inset-block-start: 0; z-index: 20;
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-inline-size: 1160px; margin-inline: auto; padding: 0.78rem 1.15rem;
+    display: flex; align-items: safe center; justify-content: space-between; gap: 0.8rem;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 0.65rem; min-inline-size: 0; }
+  .brand-mark {
+    inline-size: 38px; block-size: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand-accent));
+    color: #fff; display: grid; place-items: center;
+    font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .brand-name { font-weight: 800; font-size: 1rem; color: var(--brand-deep); white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+  .brand-loc { font-size: 0.75rem; color: var(--muted); display: block; }
+  .verified-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+    padding: 0.34rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+  }
+  .hero {
+    position: relative; min-block-size: clamp(340px, 48dvh, 470px);
+    display: grid; align-items: end; color: #fff; background: var(--brand-deep); overflow: clip;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; display: block;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8, 22, 34, 0.34) 0%, rgba(8, 22, 34, 0.62) 55%, rgba(8, 22, 34, 0.90) 100%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1; max-inline-size: 1160px; inline-size: 100%; margin-inline: auto;
+    padding: 2.8rem 1.15rem 3.3rem; display: grid; gap: 0.85rem;
+  }
+  .hero-kicker {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #f6d59f;
+  }
+  .hero h1 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(2.15rem, 5.2vw, 3.6rem); font-weight: 700; line-height: 1.05; max-inline-size: 18ch;
+  }
+  .hero p { color: #e8eff5; max-inline-size: 60ch; font-size: clamp(0.92rem, 1.8vw, 1.04rem); }
+  .hero-pills { display: flex; flex-wrap: wrap; flex-wrap: balance; gap: 0.5rem; margin-block-start: 0.3rem; }
+  .hero-pill {
+    background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28); padding: 0.35rem 0.78rem;
+    border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  }
+  .tabs-wrap {
+    max-inline-size: 1160px; margin: -1.45rem auto 1.6rem; padding-inline: 1.15rem; position: relative; z-index: 5;
+  }
+  .nav-tabs {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.4rem; box-shadow: var(--shadow-lg);
+  }
+  .tab-btn {
+    flex: 1 1 180px; border: none; background: transparent; color: var(--muted);
+    padding: 0.72rem 1rem; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+  }
+  .tab-btn[aria-selected="true"] { background: var(--brand-deep); color: #fff; }
+  .tab-btn:not([aria-selected="true"]):hover { background: var(--sand-soft); color: var(--ink); }
+  main { max-inline-size: 1160px; margin-inline: auto; padding-inline: 1.15rem; }
+  .trust-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem; margin-block-end: 1.6rem;
+  }
+  .trust-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 0.92rem 1.05rem; box-shadow: var(--shadow-sm);
+  }
+  .trust-item strong { display: block; font-size: 0.88rem; color: var(--brand-deep); margin-block-end: 0.15rem; }
+  .trust-item span { font-size: 0.81rem; color: var(--muted); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.35rem; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: clip; box-shadow: var(--shadow-sm); display: grid; grid-template-rows: auto 1fr auto;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .card-media { position: relative; aspect-ratio: 16 / 10; background: var(--brand-mid); overflow: clip; }
+  .card-media img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .card-media::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,22,34,0.06) 45%, rgba(8,22,34,0.68) 100%); pointer-events: none;
+  }
+  .card-tag {
+    position: absolute; inset-block-start: 0.85rem; inset-inline-start: 0.85rem; z-index: 2;
+    background: rgba(9, 24, 38, 0.76); backdrop-filter: blur(6px); color: #f8fafc;
+    padding: 0.28rem 0.68rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+  }
+  .card-price-badge {
+    position: absolute; inset-block-end: 0.85rem; inset-inline-end: 0.85rem; z-index: 2;
+    background: rgba(255, 255, 255, 0.96); color: var(--brand-deep);
+    padding: 0.35rem 0.75rem; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+  .card-body { padding: 1.15rem 1.2rem 0.85rem; display: grid; gap: 0.5rem; align-content: start; }
+  .card-body h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.42rem; font-weight: 700; line-height: 1.15; color: var(--brand-deep); }
+  .card-meta { font-size: 0.85rem; color: var(--muted); }
+  .features { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-block-start: 0.2rem; }
+  .feat-chip {
+    background: var(--sand-bg); border: 1px solid var(--border); color: var(--brand-mid);
+    font-size: 0.74rem; padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 600;
+  }
+  .card-foot { padding: 0.9rem 1.2rem 1.2rem; border-top: 1px solid #f2eee6; }
+  .btn-primary {
+    background: var(--mpesa); color: #fff; border: none; border-radius: 11px;
+    padding: 0.75rem 1.1rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; inline-size: 100%;
+  }
+  .btn-primary:hover { background: #166534; }
+  .btn-secondary {
+    background: var(--sand-bg); color: var(--brand-deep); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.62rem 0.95rem; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .btn-wa {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    background: var(--wa); color: #fff; text-decoration: none; border-radius: 11px;
+    padding: 0.72rem 1.1rem; font-weight: 700; font-size: 0.9rem;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-block-end: 1.3rem; }
+  .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.05rem 1.15rem; box-shadow: var(--shadow-sm); }
+  .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--brand-deep); margin-block-start: 0.25rem; }
+  .kpi-sub { font-size: 0.78rem; color: var(--brand-accent); margin-block-start: 0.18rem; font-weight: 600; }
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.15rem; box-shadow: var(--shadow-sm); overflow-x: auto; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: start; padding: 0.72rem 0.65rem; border-bottom: 1px solid #f0ece4; white-space: nowrap; }
+  th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-paid { display: inline-block; background: #dcfce7; color: #166534; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 700; font-size: 0.74rem; }
+  .badge-wa { display: inline-block; background: #e0f2fe; color: #075985; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .badge-call { display: inline-block; background: #fef3c7; color: #92400e; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+  .calc-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.3rem; align-items: start; }
+  .calc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow-sm); display: grid; gap: 1.05rem; }
+  .calc-card h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.55rem; color: var(--brand-deep); }
+  .calc-row { display: grid; gap: 0.35rem; }
+  .calc-row input[type="range"] { accent-color: var(--brand-accent); }
+  .calc-result { background: linear-gradient(135deg, var(--brand-deep), var(--brand-mid)); color: #fff; border-radius: var(--radius-md); padding: 1.25rem; display: grid; gap: 0.4rem; }
+  dialog {
+    border: none; border-radius: 18px; padding: 0; inline-size: min(510px, calc(100% - 1.5rem));
+    max-block-size: 92dvh; margin: auto; box-shadow: 0 28px 65px rgba(9, 30, 50, 0.38); color: var(--ink); background: var(--surface);
+  }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(9, 24, 38, 0.66); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+  .dlg-head { background: var(--brand-deep); color: #fff; padding: 1rem 1.25rem; display: flex; align-items: safe center; justify-content: space-between; gap: 0.75rem; }
+  .dlg-head h1 { font-size: 1.05rem; font-weight: 700; }
+  .dlg-close { background: rgba(255, 255, 255, 0.16); border: none; color: #fff; inline-size: 32px; block-size: 32px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; }
+  .dlg-body { padding: 1.15rem 1.25rem 1.3rem; overflow-y: auto; max-block-size: calc(92dvh - 60px); display: grid; gap: 0.9rem; }
+  .preview-notice { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.78rem; font-weight: 600; }
+  .field { display: grid; gap: 0.25rem; }
+  .field label { font-weight: 700; font-size: 0.84rem; color: var(--brand-deep); }
+  .hint { font-size: 0.76rem; color: var(--muted); }
+  .field input, .field select { inline-size: 100%; padding: 0.64rem 0.78rem; border: 1.5px solid #d5cfc4; border-radius: 10px; font-size: 0.92rem; background: #fff; font-family: inherit; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .error-msg { display: none; color: var(--danger); font-size: 0.78rem; font-weight: 600; }
+  :is(input, select):is(:user-invalid, .user-invalid-fallback) { border-color: var(--danger); background: var(--danger-bg); }
+  :is(input, select):is(:user-invalid, .user-invalid-fallback) + .error-msg { display: block; }
+  :is(input, select):user-valid { border-color: var(--mpesa-bright); }
+  .summary-box { background: var(--sand-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; display: grid; gap: 0.3rem; font-size: 0.87rem; }
+  .summary-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 1rem; color: var(--brand-deep); padding-block-start: 0.4rem; border-top: 1px dashed #cbd5e1; }
+  .stk-box { background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 1.15rem; display: grid; gap: 0.72rem; border: 2px solid var(--mpesa-bright); }
+  .stk-badge { color: #4ade80; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.05em; }
+  .receipt-box { background: #ecfdf5; border: 1.5px solid #4ade80; border-radius: 12px; padding: 1rem; display: grid; gap: 0.42rem; }
+  .receipt-code { font-family: Consolas, monospace; font-weight: 800; font-size: 0.96rem; color: #065f46; }
+  .hidden { display: none !important; }
+  footer {
+    max-inline-size: 1160px; margin: 2.8rem auto 0; padding: 1.4rem 1.15rem 2.2rem;
+    border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+  }
+  footer a { color: var(--brand-deep); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">D</div>
+        <div style="min-inline-size:0;">
+          <div class="brand-name">Discover Malindi</div>
+          <span class="brand-loc">Malindi · Activities, Airport Transfers & Coast Packages</span>
+        </div>
+      </div>
+      <span class="verified-chip">● M-Pesa Direct</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <img class="hero-bg" src="https://discovermalindi.co.ke/imgs/discover-malindi.jpg" alt="Discover Malindi" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='../assets/dhow-mida.jpg';">
+    <div class="hero-inner">
+      <span class="hero-kicker">Malindi · Official Activities & Transfers Booking Desk</span>
+      <h1>Discover Malindi</h1>
+      <p>One desk for Malindi Marine Park snorkeling, Gedi Ruins, Marafa Hell's Kitchen sunsets, Mambrui Dunes, and airport pickups — now with instant M-Pesa deposit checkout.</p>
+      <div class="hero-pills">
+        <span class="hero-pill">0% OTA Commission</span>
+        <span class="hero-pill">Direct to Your Paybill / Till</span>
+        <span class="hero-pill">Auto WhatsApp Receipt &amp; Arrival Reminder</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs-wrap">
+    <nav class="nav-tabs" role="tablist" aria-label="Portal views">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="guest">Guest Direct Booking</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="owner">Owner M-Pesa &amp; WhatsApp Desk (<span id="bookingCountBadge">3</span>)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="roi">Commission Savings Calculator</button>
+    </nav>
+  </div>
+
+  <main>
+    <section id="panel-guest" class="panel active" role="tabpanel">
+      <div class="trust-strip">
+        <div class="trust-item">
+          <strong>100% Direct Settlement</strong>
+          <span>Payments settle straight into Discover Malindi's own Safaricom Till or Paybill — never held by a middleman.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Server-Side WhatsApp Receipt</strong>
+          <span>As soon as Safaricom confirms M-Pesa, both the guest and manager receive verified WhatsApp confirmations automatically.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Day-Before Arrival Follow-Up</strong>
+          <span>Unconfirmed guests receive an automated check-in reminder so your team is always prepared.</span>
+        </div>
+      </div>
+      <div class="card-grid" id="catalogGrid"></div>
+    </section>
+
+    <section id="panel-owner" class="panel" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Direct M-Pesa Settled</div><div class="kpi-val" id="kpiRevenue">KES 0</div><div class="kpi-sub">Straight to Paybill / Till</div></div>
+        <div class="kpi-box"><div class="kpi-label">Confirmed Bookings</div><div class="kpi-val" id="kpiBookings">0</div><div class="kpi-sub">Daraja callback verified</div></div>
+        <div class="kpi-box"><div class="kpi-label">OTA Fees Saved (15%)</div><div class="kpi-val" id="kpiSaved">KES 0</div><div class="kpi-sub">Kept instead of OTAs</div></div>
+        <div class="kpi-box"><div class="kpi-label">WhatsApp &amp; Voice Sync</div><div class="kpi-val">Auto</div><div class="kpi-sub">Read receipts + arrival reminder</div></div>
+      </div>
+      <div class="table-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-block-end:0.9rem;">
+          <div>
+            <h2 style="font-size:1.05rem; color:var(--brand-deep);">Discover Malindi — Live M-Pesa &amp; WhatsApp Desk</h2>
+            <p style="font-size:0.8rem; color:var(--muted);">Updated automatically when Safaricom Daraja callbacks and WhatsApp read receipts land.</p>
+          </div>
+          <button type="button" class="btn-secondary" id="exportCsvBtn">Export CSV for Accountant</button>
+        </div>
+        <table>
+          <thead><tr><th>Ref</th><th>Guest</th><th>Selection</th><th>Schedule</th><th>M-Pesa Paid</th><th>Receipt Code</th><th>WhatsApp</th><th>Arrival Check</th></tr></thead>
+          <tbody id="bookingsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-roi" class="panel" role="tabpanel">
+      <div class="calc-layout">
+        <div class="calc-card">
+          <h2>How Much Are Booking Commissions Costing You?</h2>
+          <p style="font-size:0.88rem; color:var(--muted);">Adjust your typical rate and monthly direct bookings to see how quickly a direct M-Pesa system pays for itself.</p>
+          <div class="calc-row">
+            <label for="calcRate"><strong>Average Rate per Booking:</strong> <span id="calcRateVal">KES 0</span></label>
+            <input id="calcRate" type="range" min="3000" max="50000" step="500" value="15000">
+          </div>
+          <div class="calc-row">
+            <label for="calcVol"><strong>Direct Bookings per Month:</strong> <span id="calcVolVal">0</span></label>
+            <input id="calcVol" type="range" min="3" max="60" step="1" value="20">
+          </div>
+          <div class="calc-row">
+            <label for="calcComm"><strong>OTA Commission Rate:</strong> <span id="calcCommVal">15%</span></label>
+            <input id="calcComm" type="range" min="10" max="22" step="1" value="15">
+          </div>
+          <div class="calc-result">
+            <div style="font-size:0.8rem; opacity:0.86; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">Commission Saved Every Month</div>
+            <div id="calcMonthlySave" style="font-size:1.8rem; font-weight:800; color:#86efac;">KES 0 / month</div>
+            <div id="calcYearlySave" style="font-size:0.88rem; color:#dbeafe;"></div>
+          </div>
+        </div>
+        <div class="calc-card">
+          <h2>Turnkey Setup for Discover Malindi</h2>
+          <p style="font-size:0.88rem; color:var(--muted);">Zero commission fees — delivered live in 5 business days with your real photos, rooms/packages, and Safaricom Paybill/Till:</p>
+          <div class="summary-box">
+            <strong>Starter — Direct Booking + WhatsApp (KES 25,000)</strong>
+            <span style="font-size:0.82rem; color:var(--muted);">Branded mobile booking portal with your real photos &amp; rates + automatic WhatsApp booking summary.</span>
+          </div>
+          <div class="summary-box" style="border-color:#86efac; background:#f0fdf4;">
+            <strong>Pro — Live M-Pesa STK Push + Auto WhatsApp &amp; Dashboard (KES 45,000)</strong>
+            <span style="font-size:0.82rem; color:#166534;">Direct Safaricom Daraja STK Push straight to your Paybill/Till + automatic WhatsApp receipt &amp; owner dashboard.</span>
+          </div>
+          <a class="btn-wa" href="https://wa.me/254705506888?text=Hi%20Benjamin%2C%20I%20reviewed%20the%20direct%20booking%20preview%20for%20Discover%20Malindi%20and%20would%20like%20to%20discuss%20setting%20it%20up." target="_blank" rel="noopener noreferrer">
+            WhatsApp Benjamin Genda (+254 705 506 888)
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="bookingDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h1 id="dlgTitle">Discover Malindi — Direct Reservation</h1>
+      <button type="button" class="dlg-close" id="closeDialogBtn" aria-label="Close booking dialog">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <div class="preview-notice">Interactive Preview — Safe to test with any sample name or number. No real M-Pesa charge is triggered.</div>
+      <form id="bookingForm" novalidate>
+        <div class="summary-box" style="margin-block-end:0.8rem;">
+          <div><strong id="selectedItemName"></strong></div>
+          <div style="font-size:0.8rem; color:var(--muted);" id="selectedItemRate"></div>
+        </div>
+        <div class="field" style="margin-block-end:0.65rem;">
+          <label for="guestName">Guest Full Name</label>
+          <input id="guestName" name="guestName" type="text" required minlength="2" autocomplete="name" placeholder="e.g. Amina Hassan" data-error="guestName-err" autofocus>
+          <div id="guestName-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Please enter the guest's full name.</div>
+        </div>
+        <div class="field" style="margin-block-end:0.65rem;">
+          <label for="guestPhone">M-Pesa &amp; WhatsApp Number</label>
+          <span id="phone-hint" class="hint">Safaricom format: 07XX XXX XXX or 2547XX XXX XXX</span>
+          <input id="guestPhone" name="guestPhone" type="tel" required autocomplete="tel" pattern="^(?:0[17]\d{8}|(?:\+?254)[17]\d{8})$" placeholder="0712345678" aria-describedby="phone-hint" data-error="guestPhone-err">
+          <div id="guestPhone-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter a valid Kenyan mobile number (e.g. 0712345678).</div>
+        </div>
+        <div class="field-row" style="margin-block-end:0.65rem;">
+          <div class="field">
+            <label for="checkIn">Preferred Date</label>
+            <input id="checkIn" name="checkIn" type="date" required data-error="checkIn-err">
+            <div id="checkIn-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Select a valid date.</div>
+          </div>
+          <div class="field">
+            <label for="qtyInput">Bookings / Pax</label>
+            <input id="qtyInput" name="qtyInput" type="number" min="1" max="30" value="2" required data-error="qty-err">
+            <div id="qty-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter at least 1.</div>
+          </div>
+        </div>
+        <div class="field" style="margin-block-end:0.75rem;">
+          <label for="payOption">Payment Option</label>
+          <select id="payOption" name="payOption">
+            <option value="deposit">50% Deposit Now via M-Pesa STK Push</option>
+            <option value="full">100% Full Payment Now via M-Pesa STK Push</option>
+          </select>
+        </div>
+        <div class="summary-box" style="margin-block-end:0.9rem;">
+          <div style="display:flex; justify-content:space-between;"><span>Subtotal (<span id="calcSummaryQty"></span>)</span><strong id="calcSummarySub"></strong></div>
+          <div style="display:flex; justify-content:space-between; color:var(--mpesa);"><span>Direct Booking Savings</span><strong>KES 0 OTA Fee</strong></div>
+          <div class="summary-total"><span>Due Now via M-Pesa</span><span id="calcSummaryDue"></span></div>
+        </div>
+        <button type="submit" class="btn-primary">Preview M-Pesa STK Push Prompt</button>
+      </form>
+      <div id="stkStep" class="hidden">
+        <div class="stk-box">
+          <div class="stk-badge">● SAFARICOM M-PESA STK PUSH (SIMULATED PREVIEW)</div>
+          <div style="font-size:0.9rem;" id="stkPromptText"></div>
+          <div style="font-size:0.78rem; color:#94a3b8;">In live production, Safaricom Daraja sends the PIN prompt directly to the guest's phone and settles 100% to Discover Malindi's Paybill/Till.</div>
+          <div style="display:flex; gap:0.6rem; margin-block-start:0.2rem;">
+            <button type="button" class="btn-primary" id="confirmStkBtn">Simulate Payment Confirmed</button>
+            <button type="button" class="btn-secondary" id="backToFormBtn">Back</button>
+          </div>
+        </div>
+      </div>
+      <div id="receiptStep" class="hidden">
+        <div class="receipt-box">
+          <div style="font-weight:800; color:#15803d; font-size:0.98rem;">Payment Confirmed &amp; WhatsApp Receipt Queued</div>
+          <div style="font-size:0.86rem;" id="receiptDetails"></div>
+          <div class="receipt-code" id="receiptMpesaCode"></div>
+          <div style="font-size:0.78rem; color:#065f46;">Daraja callback verified · Automatic WhatsApp receipt dispatched · Day-before arrival check scheduled.</div>
+        </div>
+        <a id="waConfirmLink" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Preview Guest WhatsApp Receipt</a>
+        <button type="button" class="btn-secondary" id="viewInDashboardBtn">View in Owner M-Pesa Desk</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div>Direct-booking preview prepared for <strong>Discover Malindi</strong> by Benjamin Genda</div>
+    <div><a href="tel:+254705506888">+254 705 506 888</a> &nbsp;&middot;&nbsp; <a href="https://wa.me/254705506888" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+  </footer>
+
+<script>
+(() => {
+  const PROP = {"slug": "discover-malindi", "name": "Discover Malindi", "owner_wa": "254717864668", "unit_singular": "booking", "unit_plural": "bookings", "items": [{"id": "dm1", "name": "Malindi Marine Park Glass-Bottom Boat", "tag": "KES 15,000 \u00b7 Half Day", "price": 15000, "img": "https://discovermalindi.co.ke/uploads/media/1792406565_6ad5f425cc60a2.62690199_Malindi%20snorkeling.jpeg", "fallback": "../assets/watamu-marine.jpg", "meta": "Private half-day glass-bottom boat & coral reef snorkeling off Malindi Marine Park", "features": ["Private Boat", "Snorkeling", "Instant M-Pesa", "WhatsApp Confirmation"]}, {"id": "dm2", "name": "Gedi Ruins Guided Heritage Tour", "tag": "KES 10,000 \u00b7 Half Day", "price": 10000, "img": "https://discovermalindi.co.ke/uploads/media/1792410139_6ad6021bc7e0b0.67422510_Gedi%20ruins%20Malindi%203.jpg", "fallback": "../assets/dhow-mida.jpg", "meta": "Half-day guided Swahili heritage tour with return transport & group discounts available", "features": ["Licensed Guide", "Return Transport", "Group Discounts", "50% M-Pesa Deposit"]}, {"id": "dm3", "name": "Marafa Hell's Kitchen Sunset Trip", "tag": "KES 32,000 \u00b7 1\u20134 Pax", "price": 32000, "img": "https://discovermalindi.co.ke/uploads/media/1792410355_6ad602f3edd428.47229053_Marafa%20Hells%20Kitchen.jpg", "fallback": "../assets/tsavo-safari.jpg", "meta": "Afternoon excursion with private transport for 1\u20134 guests to Marafa's golden canyon sunset", "features": ["1\u20134 Guests Included", "Private Transport", "Sunset Timing", "Auto Pickup Reminder"]}], "bookings": [{"ref": "DML-7101", "guest": "Peter Mwangi", "phone": "254724109832", "item": "Malindi Marine Park Glass-Bottom Boat", "details": "2026-12-20 \u00b7 1 booking", "amount": 7500, "fullTotal": 15000, "mpesa": "SLH3T6M8PQ", "waStatus": "READ", "arrival": "Confirmed 9:00 AM"}, {"ref": "DML-7102", "guest": "Sharon Achieng", "phone": "254719883420", "item": "Marafa Hell's Kitchen Sunset Trip", "details": "2026-12-22 \u00b7 1 booking", "amount": 16000, "fullTotal": 32000, "mpesa": "SLH5K9R2RS", "waStatus": "DELIVERED", "arrival": "Auto-Call Scheduled"}, {"ref": "DML-7103", "guest": "Joseph Kariuki", "phone": "254701554829", "item": "Gedi Ruins Guided Heritage Tour", "details": "2026-12-24 \u00b7 2 bookings", "amount": 20000, "fullTotal": 20000, "mpesa": "SLH7V4X1UV", "waStatus": "READ", "arrival": "Confirmed 10:00 AM"}]};
+  const storageKey = "cb_preview_" + PROP.slug;
+  let activeItem = null;
+  let pendingBooking = null;
+  let bookings = [];
+  try {
+    const saved = localStorage.getItem(storageKey);
+    bookings = saved ? JSON.parse(saved) : [...PROP.bookings];
+  } catch {
+    bookings = [...PROP.bookings];
+  }
+
+  const fmtKES = (n) => "KES " + Number(n || 0).toLocaleString("en-KE");
+  const normPhone = (raw) => {
+    const d = raw.replace(/\D/g, "");
+    if (d.startsWith("0") && d.length === 10) return "254" + d.slice(1);
+    return d;
+  };
+
+  const catalogGrid = document.getElementById("catalogGrid");
+  const bookingDialog = document.getElementById("bookingDialog");
+  const bookingForm = document.getElementById("bookingForm");
+  const stkStep = document.getElementById("stkStep");
+  const receiptStep = document.getElementById("receiptStep");
+
+  PROP.items.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-media">
+        <img src="${item.img}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${item.fallback}';">
+        <span class="card-tag">${item.tag}</span>
+        <span class="card-price-badge">${fmtKES(item.price)} / ${PROP.unit_singular}</span>
+      </div>
+      <div class="card-body">
+        <h2>${item.name}</h2>
+        <p class="card-meta">${item.meta}</p>
+        <div class="features">${item.features.map(f => `<span class="feat-chip">${f}</span>`).join("")}</div>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="btn-primary" data-book-id="${item.id}">Reserve with M-Pesa</button>
+      </div>
+    `;
+    catalogGrid.appendChild(card);
+  });
+
+  catalogGrid.querySelectorAll("[data-book-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const found = PROP.items.find(i => i.id === btn.dataset.bookId);
+      if (found) openModal(found);
+    });
+  });
+
+  const renderDashboard = () => {
+    const totalCollected = bookings.reduce((a, b) => a + b.amount, 0);
+    const totalValue = bookings.reduce((a, b) => a + (b.fullTotal || b.amount), 0);
+    document.getElementById("kpiRevenue").textContent = fmtKES(totalCollected);
+    document.getElementById("kpiBookings").textContent = String(bookings.length);
+    document.getElementById("kpiSaved").textContent = fmtKES(Math.round(totalValue * 0.15));
+    document.getElementById("bookingCountBadge").textContent = String(bookings.length);
+    const tbody = document.getElementById("bookingsTbody");
+    tbody.innerHTML = "";
+    bookings.slice().reverse().forEach((b) => {
+      const tr = document.createElement("tr");
+      const badge = b.arrival.includes("Auto-Call") ? `<span class="badge-call">${b.arrival}</span>` : `<span class="badge-paid">${b.arrival}</span>`;
+      tr.innerHTML = `
+        <td><strong>${b.ref}</strong></td>
+        <td>${b.guest}<br><span style="font-size:0.76rem;color:var(--muted)">+${b.phone}</span></td>
+        <td>${b.item}</td>
+        <td>${b.details}</td>
+        <td><strong>${fmtKES(b.amount)}</strong></td>
+        <td><code>${b.mpesa}</code></td>
+        <td><span class="badge-wa">WA ${b.waStatus || "SENT"}</span></td>
+        <td>${badge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  };
+  renderDashboard();
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", "false"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  const updateRoi = () => {
+    const rate = Number(document.getElementById("calcRate").value);
+    const vol = Number(document.getElementById("calcVol").value);
+    const comm = Number(document.getElementById("calcComm").value);
+    document.getElementById("calcRateVal").textContent = fmtKES(rate);
+    document.getElementById("calcVolVal").textContent = String(vol);
+    document.getElementById("calcCommVal").textContent = comm + "%";
+    const monthly = Math.round(rate * vol * (comm / 100));
+    document.getElementById("calcMonthlySave").textContent = `${fmtKES(monthly)} / month`;
+    const m = Math.max(1, Math.ceil(45000 / Math.max(1, monthly)));
+    document.getElementById("calcYearlySave").textContent = `${fmtKES(monthly * 12)} saved per year — Pro setup pays for itself in ~${m} month${m === 1 ? "" : "s"}.`;
+  };
+  ["calcRate", "calcVol", "calcComm"].forEach(id => document.getElementById(id).addEventListener("input", updateRoi));
+  updateRoi();
+
+  const updateTotals = () => {
+    if (!activeItem) return;
+    const qty = Math.max(1, Number(document.getElementById("qtyInput").value || 1));
+    const sub = activeItem.price * qty;
+    const due = document.getElementById("payOption").value === "deposit" ? Math.round(sub * 0.5) : sub;
+    document.getElementById("calcSummaryQty").textContent = `${qty} ${qty === 1 ? PROP.unit_singular : PROP.unit_plural}`;
+    document.getElementById("calcSummarySub").textContent = fmtKES(sub);
+    document.getElementById("calcSummaryDue").textContent = fmtKES(due);
+  };
+
+  const openModal = (item) => {
+    activeItem = item;
+    document.getElementById("selectedItemName").textContent = item.name;
+    document.getElementById("selectedItemRate").textContent = `${fmtKES(item.price)} / ${PROP.unit_singular}`;
+    const checkInEl = document.getElementById("checkIn");
+    checkInEl.min = new Date().toISOString().slice(0, 10);
+    if (!checkInEl.value) checkInEl.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    bookingForm.classList.remove("hidden");
+    stkStep.classList.add("hidden");
+    receiptStep.classList.add("hidden");
+    updateTotals();
+    bookingDialog.showModal();
+  };
+
+  document.getElementById("qtyInput").addEventListener("input", updateTotals);
+  document.getElementById("payOption").addEventListener("change", updateTotals);
+  document.getElementById("closeDialogBtn").addEventListener("click", () => bookingDialog.close());
+
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    bookingDialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, bookingDialog); });
+    bookingDialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, bookingDialog)) bookingDialog.close(); });
+  }
+
+  const announcer = document.createElement("div");
+  announcer.setAttribute("aria-live", "polite");
+  announcer.className = "visually-hidden";
+  document.body.append(announcer);
+  let announceTimer;
+  const syncAria = (el, announce = false) => {
+    if (!el.matches?.("input, select")) return;
+    const invalid = CSS.supports("selector(:user-invalid)") ? el.matches(":user-invalid") : el.classList.contains("user-invalid-fallback");
+    el.setAttribute("aria-invalid", invalid ? "true" : "false");
+    const errId = el.dataset.error;
+    if (errId) {
+      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== errId);
+      if (invalid) ids.push(errId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+      if (invalid && announce) {
+        const node = document.getElementById(errId);
+        if (node) { clearTimeout(announceTimer); announceTimer = setTimeout(() => { announcer.textContent = node.textContent.trim(); }, 350); }
+      }
+    }
+  };
+  bookingForm.querySelectorAll("input, select").forEach(el => el.setAttribute("aria-invalid", "false"));
+  bookingForm.addEventListener("blur", (e) => syncAria(e.target, true), true);
+  bookingForm.addEventListener("input", (e) => syncAria(e.target, false));
+
+  bookingForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!bookingForm.checkValidity()) {
+      const firstBad = bookingForm.querySelector(":invalid");
+      bookingForm.querySelectorAll("input, select").forEach((el) => { if (!el.validity.valid) el.classList.add("user-invalid-fallback"); syncAria(el, false); });
+      if (firstBad) firstBad.focus();
+      return;
+    }
+    const guest = document.getElementById("guestName").value.trim();
+    const phone = normPhone(document.getElementById("guestPhone").value.trim());
+    const checkIn = document.getElementById("checkIn").value;
+    const qty = Math.max(1, Number(document.getElementById("qtyInput").value || 1));
+    const fullTotal = activeItem.price * qty;
+    const due = document.getElementById("payOption").value === "deposit" ? Math.round(fullTotal * 0.5) : fullTotal;
+    pendingBooking = {
+      ref: PROP.slug.slice(0, 3).toUpperCase() + "-" + Math.floor(4000 + Math.random() * 5500),
+      guest, phone, item: activeItem.name,
+      details: `${checkIn} · ${qty} ${qty === 1 ? PROP.unit_singular : PROP.unit_plural}`,
+      amount: due, fullTotal, waStatus: "DELIVERED", arrival: "Auto-Call Scheduled"
+    };
+    document.getElementById("stkPromptText").innerHTML =
+      `Preview prompt to <strong>+${phone}</strong>: Pay <strong>${fmtKES(due)}</strong> directly to <strong>${PROP.name}</strong> (Paybill / Till).`;
+    bookingForm.classList.add("hidden");
+    stkStep.classList.remove("hidden");
+  });
+
+  document.getElementById("backToFormBtn").addEventListener("click", () => { stkStep.classList.add("hidden"); bookingForm.classList.remove("hidden"); });
+  document.getElementById("confirmStkBtn").addEventListener("click", () => {
+    if (!pendingBooking) return;
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "SLH";
+    for (let i = 0; i < 7; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    pendingBooking.mpesa = code;
+    bookings.push(pendingBooking);
+    try { localStorage.setItem(storageKey, JSON.stringify(bookings)); } catch {}
+    renderDashboard();
+    document.getElementById("receiptDetails").innerHTML =
+      `<strong>${pendingBooking.guest}</strong> · ${pendingBooking.item} (${pendingBooking.details})<br>Settled via M-Pesa: <strong>${fmtKES(pendingBooking.amount)}</strong>`;
+    document.getElementById("receiptMpesaCode").textContent = `M-Pesa Receipt: ${code} · Booking ${pendingBooking.ref}`;
+    const waText = encodeURIComponent(
+      `Hi ${pendingBooking.guest}, your booking (${pendingBooking.ref}) at ${PROP.name} is CONFIRMED! ${pendingBooking.item} (${pendingBooking.details}). M-Pesa Receipt: ${code} (${fmtKES(pendingBooking.amount)}).`
+    );
+    document.getElementById("waConfirmLink").href = `https://wa.me/${PROP.owner_wa}?text=${waText}`;
+    stkStep.classList.add("hidden");
+    receiptStep.classList.remove("hidden");
+  });
+
+  document.getElementById("viewInDashboardBtn").addEventListener("click", () => {
+    bookingDialog.close();
+    document.querySelector('[data-tab="owner"]').click();
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const header = ["Ref", "Guest", "Phone", "Selection", "Schedule", "Paid_KES", "Full_KES", "MPesa_Receipt", "WhatsApp_Status", "Arrival_Check"];
+    const rows = bookings.map(b => [b.ref, b.guest, b.phone, b.item, b.details, b.amount, b.fullTotal, b.mpesa, b.waStatus, b.arrival]);
+    const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u; a.download = `${PROP.slug}_mpesa_bookings.csv`; a.click();
+    URL.revokeObjectURL(u);
+  });
+})();
+</script>
+</body>
+</html>
